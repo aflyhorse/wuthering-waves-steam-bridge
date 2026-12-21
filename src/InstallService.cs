@@ -150,7 +150,7 @@ namespace WutheringWavesSteamBridge
             bool ready;
             string clientStatus = Detection.ClientStatus(scan.Game, out ready);
             if (!ready) throw new InvalidOperationException(clientStatus);
-            var metadata = KeyValues.ReadAppInfo(Path.Combine(scan.SteamRoot, "appcache", "appinfo.vdf"));
+            var metadata = KeyValues.ReadAppInfo(scan.SteamRoot, App.AppId);
             string manifest = FindManifest(scan.SteamRoot);
             bool legacy = IsLegacy(manifest);
             EnsureGameClosed(scan.Game);

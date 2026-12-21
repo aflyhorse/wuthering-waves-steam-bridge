@@ -39,7 +39,7 @@ namespace WutheringWavesSteamBridge
             {
                 if (args.Length == 2 && args[0] == "--probe") { App.Save(args[1], SteamAccount.Probe(Detection.FindSteam())); return 0; }
                 if (args.Length == 2 && args[0] == "--diagnose") { App.Save(args[1], Detection.Scan(null, null)); return 0; }
-                if (args.Length == 2 && args[0] == "--metadata") { App.Save(args[1], KeyValues.ReadAppInfo(Path.Combine(Detection.FindSteam(), "appcache", "appinfo.vdf"))); return 0; }
+                if (args.Length == 2 && args[0] == "--metadata") { App.Save(args[1], KeyValues.ReadAppInfo(Detection.FindSteam(), App.AppId)); return 0; }
                 if (args.Length == 1 && args[0] == "--bridge") return BridgeRuntime.Run();
                 if (IsInstalledBridgeLaunch()) return BridgeRuntime.Run();
                 bool created;
