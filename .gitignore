@@ -9,3 +9,4 @@ integration-*.json
 preview*.png
 *.log
 *.dll
+.uploads/

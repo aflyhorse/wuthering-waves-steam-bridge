@@ -40,7 +40,7 @@ namespace WutheringWavesSteamBridge
                 var appState = new Dictionary<string, object> {
                     { "appid", App.AppId.ToString() }, { "Universe", "1" }, { "name", "Wuthering Waves" }, { "StateFlags", "4" },
                     { "installdir", Path.GetFileName(directory) }, { "LastUpdated", ((long)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds).ToString() },
-                    { "SizeOnDisk", new FileInfo(exe).Length.ToString() }, { "buildid", App.BuildPin }, { "LastOwner", owner.ToString() },
+                    { "SizeOnDisk", new FileInfo(exe).Length.ToString() }, { "buildid", metadata.Build }, { "LastOwner", owner.ToString() },
                     { "UpdateResult", "0" }, { "BytesToDownload", "0" }, { "BytesDownloaded", "0" }, { "BytesToStage", "0" }, { "BytesStaged", "0" },
                     { "AutoUpdateBehavior", "1" }, { "AllowOtherDownloadsWhileRunning", "0" }, { "ScheduledAutoUpdate", "0" },
                     { "InstalledDepots", depots }, { "UserConfig", new Dictionary<string, object> { { "language", "schinese" } } },
@@ -80,20 +80,6 @@ namespace WutheringWavesSteamBridge
             RemoveBridge(state);
         }
         public void FinishRestore() { if (File.Exists(StatePath)) File.Delete(StatePath); }
-        // Steam reads buildid from the manifest; keeping it above the latest real
-        // build makes the client treat the app as up to date. Re-apply it when the
-        // client (or another tool) rewrote the manifest.
-        public void Reassert(Installation state)
-        {
-            if (state == null || state.Phase != "enabled" || !File.Exists(state.ManagedManifestBackup)) return;
-            ValidateState(state);
-            string managed = File.ReadAllText(state.ManagedManifestBackup);
-            string pinned = PinBuild(managed);
-            if (pinned != managed) { managed = pinned; File.WriteAllText(state.ManagedManifestBackup, managed, new UTF8Encoding(false)); }
-            if (!File.Exists(state.ManifestPath) || File.ReadAllText(state.ManifestPath) != managed) AtomicCopy(state.ManagedManifestBackup, state.ManifestPath);
-        }
-        private static string PinBuild(string text)
-        { return System.Text.RegularExpressions.Regex.Replace(text, "(\"buildid\"\\s*\")[^\"]*(\")", "${1}" + App.BuildPin + "${2}"); }
         private static void AtomicCopy(string source, string target)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(target));
@@ -132,16 +118,6 @@ namespace WutheringWavesSteamBridge
             if (existing == null || existing.Phase != "enabled") { Enable(scan, progress); return; }
             Apply(scan, progress, existing);
             progress("已重新载入。请等待 Steam 启动完成，再从游戏库开始游戏。");
-        }
-        // Best effort: restore the pinned build id if Steam rewrote the manifest.
-        public static void RepairManifest()
-        {
-            try
-            {
-                if (!File.Exists(App.StatePath)) return;
-                new InstallFiles(App.Home).Reassert(App.Load<Installation>(App.StatePath));
-            }
-            catch { }
         }
         private static void Apply(DetectionResult scan, Action<string> progress, Installation existing)
         {

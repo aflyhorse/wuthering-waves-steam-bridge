@@ -85,14 +85,12 @@ namespace WutheringWavesSteamBridge
                     File.Copy(state.ManagedManifestBackup, manifest, true); service.Restore(state); service.FinishRestore();
                 }
                 {
-                    string steam = Path.Combine(root, "pin"), home = Path.Combine(root, "pin-data");
+                    string steam = Path.Combine(root, "buildid"), home = Path.Combine(root, "buildid-data");
                     string manifest = Path.Combine(steam, "steamapps", "appmanifest_3513350.acf");
                     Directory.CreateDirectory(Path.GetDirectoryName(manifest));
                     var service = new InstallFiles(home); var state = service.Prepare(steam, manifest, exe, metadata, 1, false); service.Commit(state);
-                    Check(File.ReadAllText(manifest).Contains(App.BuildPin), "manifest pins build id above any real build");
-                    File.WriteAllText(manifest, File.ReadAllText(manifest).Replace(App.BuildPin, "42"));
-                    service.Reassert(state);
-                    Check(File.ReadAllText(manifest).Contains(App.BuildPin), "reassert restores pinned build id");
+                    string build = KeyValues.String(KeyValues.Child(KeyValues.Parse(File.ReadAllText(manifest)), "AppState"), "buildid");
+                    Check(build == metadata.Build, "manifest uses metadata build id");
                     service.Restore(state); service.FinishRestore();
                 }
                 Console.WriteLine("ALL " + count + " CHECKS PASSED"); return 0;

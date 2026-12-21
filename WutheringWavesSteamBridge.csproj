@@ -21,7 +21,7 @@
     <EmbeddedResource Include="assets\background.png"><LogicalName>WutheringWavesSteamBridge.Background</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="LICENSE"><LogicalName>WutheringWavesSteamBridge.License</LogicalName></EmbeddedResource>
     <None Include="assets\WutheringWavesSteamBridge.ico" />
-    <None Include="app.manifest" /><None Include="README.md" /><None Include="请以管理员身份运行Steam.txt" />
+    <None Include="app.manifest" /><None Include="README.md" /><None Include="请以管理员身份运行Steam，有更新时直接打开软件重新载入.txt" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
